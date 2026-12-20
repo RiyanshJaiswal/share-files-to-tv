@@ -1,42 +1,32 @@
-# Wi-Fi TV Drop — Send files to Android TV
+# Share Files to TV · Wi-Fi TV Drop
 
-**Install one app on your TV. No app to install on your phone.** Send photos, videos, documents or APK files from iPhone Safari or Android Chrome over your home Wi-Fi. Scan the TV's QR code, choose a file in your browser, and watch it arrive.
+**Install one app on the TV. No app to install on your phone.** Share photos, videos, documents and APK files from iPhone Safari or Android Chrome over the same home Wi-Fi.
 
-[Download the 0.1 Android TV test APK](https://github.com/RiyanshJaiswal/wifi-tv-drop/raw/refs/heads/main/WiFi-TV-Drop-0.1-TV-Test.apk) · [Download the source and tests](WiFi-TV-Drop-0.1-source.zip) · [Get support](https://github.com/RiyanshJaiswal/wifi-tv-drop/issues)
+[Download the v0.1 APK](https://github.com/RiyanshJaiswal/share-files-to-tv/releases/download/v0.1/WiFi-TV-Drop-0.1-TV-Test.apk) · [Latest release](https://github.com/RiyanshJaiswal/share-files-to-tv/releases/latest) · [Support and issues](https://github.com/RiyanshJaiswal/share-files-to-tv/issues)
 
-## How to send a file
+## Send a file
 
-1. Download and install the APK **on your Android TV or Google TV** (Android TV 10+). Open Wi-Fi TV Drop and leave it on screen.
-2. Put the TV and phone on the **same trusted Wi-Fi**.
-3. **iPhone:** Scan the QR with Camera and open Safari. **Android:** Scan with Camera or Lens and open Chrome.
-4. Pick a photo or video using **Photos & Videos**, or use **Browse Files**. Tap **Send to TV**. The same QR works for more files while that session is open; scan again after restarting the TV app or refreshing its QR.
-5. On the TV, watch the filename, progress, live speed and estimated time left. When it says **Saved**, find the file in **Downloads → WiFiDrop**. The in-app list clears after reopening, but completed downloads stay on the TV.
+1. Download the **APK** and install it on an Android TV or Google TV running Android TV 10 or later. Open the app and keep it on screen.
+2. Put the phone and TV on the same trusted Wi-Fi.
+3. **iPhone:** scan with Camera and open Safari. **Android:** scan with Camera or Lens and open Chrome. Neither phone needs an app or APK.
+4. Pick a file in your browser and tap **Send to TV**. The TV shows the filename, progress, current MB/s and time left. Find complete files in **Downloads → WiFiDrop**.
 
-## What it looks like
+## Screenshots and transfer tests
 
-![TV layout preview with transfer progress and a demo QR](transfer-preview.png)
+[Open the TV layout preview](transfer-preview.png) · [Open the local test results](transfer-test-results.png)
 
-*Layout preview with sample data, not a screenshot captured on the TV. The demo QR is not for pairing.*
+| Test | Result |
+| --- | --- |
+| Sony BRAVIA, MKV | Saved at **15.5 MB/s** average |
+| Sony BRAVIA, separate 250 MB transfer | **11.4 MB/s** average |
+| 0.1 local integrity test | **300 MB** in **1.172 s**, SHA-256 match |
 
-## Measured transfer speed
+The local test ran on one computer, not over TV Wi-Fi. Real speeds vary with the phone, TV, router and storage. The layout preview uses example data and a demo QR.
 
-- **Physical Sony BRAVIA test (build 0.7):** an MKV transfer saved at **15.5 MB/s average**. A separate **250 MB** transfer averaged **11.4 MB/s**. Speeds depend on the phone, router, TV, and storage.
-- **Local check (0.1):** a **300 MB** test file transferred in **1.172 seconds**, with a matching SHA-256. This ran on one host and is **not TV Wi-Fi performance**.
-<details>
-<summary>View the original local test output (build 0.5)</summary>
+## Source and support
 
-![Test output: 300 MB transferred in 2.159 seconds at 138.9 MB/s on one host](transfer-test-results.png)
+[Download the v0.1 source and tests](WiFi-TV-Drop-0.1-source.zip) for Android Studio with Android SDK 35. This archive is **not an installer**. The app source uses the [MIT license](LICENSE); ZXing retains its original [license](ZXing-LICENSE.txt) and [notice](ZXing-NOTICE.txt).
 
-This earlier run is separate from the 0.1 result above. Neither local run measures Sony TV Wi-Fi performance.
+**Test build notice:** This version uses local HTTP. A browser security warning is expected. Use trusted home Wi-Fi and non-sensitive test files. Do not share a live pairing QR.
 
-</details>
-
-- MB/s means **megabytes per second**, not megabits. The TV measures receive speed independently from the browser.
-
-> **Test build:** The sender still uses local HTTP, not trusted HTTPS. The browser may show “Connection is not secure.” Use a trusted network, send only non-sensitive files while testing, and keep the pairing QR private. This APK is not a Google Play release.
-
-## Source, license and support
-
-Open the source archive in Android Studio with Android SDK 35. Receiver and browser tests are included. This first public version is **0.1**; the earlier 0.7 build was a test. The 0.1 APK has the same signing certificate and a higher Android version code than the 0.7 APK, for in-place updates.
-
-Created by **Riyansh Jaiswal**. App source: [MIT](LICENSE). ZXing retains its original [license](ZXing-LICENSE.txt) and [notice](ZXing-NOTICE.txt). For bugs or feedback, use [GitHub Issues](https://github.com/RiyanshJaiswal/wifi-tv-drop/issues) and omit pairing QR codes and network details.
+Created by **Riyansh Jaiswal**. For bugs or suggestions, open a [GitHub issue](https://github.com/RiyanshJaiswal/share-files-to-tv/issues).
