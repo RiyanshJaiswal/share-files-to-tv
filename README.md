@@ -25,8 +25,9 @@ The local test ran on one computer, not over TV Wi-Fi. Real speeds vary with the
 
 ## Source and support
 
-[Download the v0.1 source and tests](WiFi-TV-Drop-0.1-source.zip) for Android Studio with Android SDK 35. This archive is **not an installer**. The app source uses the [MIT license](LICENSE); ZXing retains its original [license](ZXing-LICENSE.txt) and [notice](ZXing-NOTICE.txt).
+[Browse the Android app source](app/) · [Browse the tests](tests/). Clone or fork this repository and open it in Android Studio with Android SDK 35. For installation, use the direct APK linked above. The app source uses the [MIT license](LICENSE); ZXing retains its original [license](ZXing-LICENSE.txt) and [notice](ZXing-NOTICE.txt).
 
 **Test build notice:** This version uses local HTTP. A browser security warning is expected. Use trusted home Wi-Fi and non-sensitive test files. Do not share a live pairing QR.
 
 Created by **Riyansh Jaiswal**. For bugs or suggestions, open a [GitHub issue](https://github.com/RiyanshJaiswal/share-files-to-tv/issues).
+
