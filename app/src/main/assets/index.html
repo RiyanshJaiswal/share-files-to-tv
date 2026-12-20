@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wi-Fi TV Drop</title>
+<style>body{font:17px system-ui;background:#0e192a;color:#fff;margin:2rem auto;padding:0 1.25rem;max-width:32rem}main{padding:1.25rem;background:#1a2b42;border-radius:1rem}label,button,progress{display:block;margin:.9rem 0}button{background:#7ce5d1;color:#0e192a;border:0;border-radius:.45rem;padding:.9rem 1.2rem;font:inherit;font-weight:bold}button:disabled{opacity:.5}input,progress{max-width:100%}progress{width:100%}p{line-height:1.4}#status{overflow-wrap:anywhere}</style></head>
+<body><h1>Wi-Fi TV Drop</h1><main><p>Choose a file, then tap Send to TV. Keep the TV app open.</p><label for="photos">Photos &amp; Videos</label><input id="photos" type="file" accept="image/*,video/*"><label for="files">Browse Files</label><input id="files" type="file" multiple><p id="selection"></p><button type="button" id="send">Send to TV</button><progress id="progress" max="100" value="0" aria-label="Upload progress"></progress><p id="speed"></p><p id="status" aria-live="polite"></p></main>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const send = byId("send"), picker = byId("files"), photos = byId("photos"), selection = byId("selection"), progress = byId("progress"), speed = byId("speed"), status = byId("status");
+const token = location.hash.slice(1);
+function chosen() { return [...photos.files, ...picker.files]; }
+function updateSelection() {
+ const selected = chosen();
+ selection.textContent = selected.length ? selected.map(file =>
+  `${file.name} (${(file.size / 1e6).toFixed(1)} MB)`).join(", ") : "";
+}
+photos.onchange = () => { if (photos.files.length) picker.value = ""; updateSelection(); };
+picker.onchange = () => { if (picker.files.length) photos.value = ""; updateSelection(); };
+if (!/^[a-f0-9]{32}$/.test(token)) { send.disabled = true; status.textContent = "Scan the current QR code shown on the TV."; }
+function upload(file) {
+ return new Promise((resolve, reject) => {
+  const x = new XMLHttpRequest();
+  x.open("POST", "/upload");
+  x.setRequestHeader("X-TV-Pair", token);
+  x.setRequestHeader("X-File-Name", encodeURIComponent(file.name));
+  const samples = [{t: performance.now(), bytes: 0}];
+  x.upload.onprogress = event => {
+   if (file.size > 0) progress.value = Math.min(100, 100 * event.loaded / file.size);
+   const now = performance.now();
+   if (event.loaded >= file.size) { speed.textContent = "Saving on receiver…"; return; }
+   samples.push({t: now, bytes: event.loaded});
+   while (samples.length > 2 && samples[1].t <= now - 1500) samples.shift();
+   const elapsed = (now - samples[0].t) / 1000;
+   if (elapsed >= 0.25) {
+    const rate = Math.max(0, event.loaded - samples[0].bytes) / 1e6 / elapsed;
+    speed.textContent = `Live: ${rate.toFixed(1)} MB/s`;
+   }
+  };
+  x.onload = () => x.status === 201 ? resolve() : reject(new Error(x.responseText || "Receiver rejected the upload."));
+  x.onerror = () => reject(new Error("Disconnected. Check Wi-Fi and keep the receiver app open."));
+  x.send(file);
+ });
+}
+send.onclick = async () => {
+ const files = chosen();
+ if (!files.length) { status.textContent = "Choose at least one file."; return; }
+ send.disabled = true; picker.disabled = true; photos.disabled = true;
+ let saved = 0, errors = 0, bytes = 0, seconds = 0;
+ for (let i = 0; i < files.length; i++) {
+  const file = files[i]; progress.value = 0; speed.textContent = "Measuring…";
+  status.textContent = `Sending ${i+1}/${files.length}: ${file.name}`;
+  try {
+   const start = performance.now(); await upload(file);
+   seconds += (performance.now() - start) / 1000; bytes += file.size; saved++;
+  } catch(e) { errors++; status.textContent = `${file.name}: ${e.message} (${saved} saved)`; break; }
+ }
+ if (!errors) { progress.value = 100; const summaryRate = bytes > 0 && seconds > 0 ? ` Average: ${(bytes / 1e6 / seconds).toFixed(1)} MB/s.` : ""; status.textContent = `${saved} file(s) saved on the TV.${summaryRate}`; picker.value = ""; photos.value = ""; updateSelection(); }
+ speed.textContent = ""; picker.disabled = false; photos.disabled = false; send.disabled = false;
+};
+</script></body></html>
