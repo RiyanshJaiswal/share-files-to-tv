@@ -1,0 +1,63 @@
+name: Publish v0.1 source tree and APK
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-source.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: initial-v01-source-import
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verified source migration
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          from hashlib import sha256
+          from zipfile import ZipFile
+          a = Path('WiFi-TV-Drop-0.1-source.zip')
+          if a.exists():
+              assert sha256(a.read_bytes()).hexdigest() == '2b6085d652d44c595e61e93fdc16e0fdc33d1faaad0ba0b9e68dea23b68dad7f'
+              with ZipFile(a) as z:
+                  for item in z.infolist():
+                      p = Path(item.filename)
+                      assert not p.is_absolute() and '..' not in p.parts
+                      if not item.is_dir() and (p.parts[0] in ('app', 'tests') or item.filename in ('.gitignore','settings.gradle','THIRD_PARTY_NOTICES.md')):
+                          p.parent.mkdir(parents=True, exist_ok=True)
+                          p.write_bytes(z.read(item))
+          assert Path('app/src/main/AndroidManifest.xml').exists() and Path('tests/TvReceiveMeter.java').exists()
+          f = Path('README.md')
+          s = f.read_text().replace('https://github.com/RiyanshJaiswal/wifi-tv-drop', 'https://github.com/RiyanshJaiswal/share-files-to-tv')
+          s = s.replace('[Download the source and tests](WiFi-TV-Drop-0.1-source.zip)', '[Browse app source](app/) · [Browse tests](tests/)')
+          s = s.replace('Open the source archive in Android Studio with Android SDK 35.', 'Clone or fork this repository and open it in Android Studio with Android SDK 35.')
+          s = s.replace('This first public version is **0.1**; the earlier 0.7 build was a test. The 0.1 APK has the same signing certificate and a higher Android version code than the 0.7 APK, for in-place updates.', 'The public version is **0.1**. It supports in-place updates from older test builds signed with the same key.')
+          s = s.replace('Physical Sony BRAVIA test (build 0.7)', 'Physical Sony BRAVIA test (earlier test build)')
+          for n in ('transfer-preview.png','transfer-test-results.png'):
+              assert Path(n).is_file(), n
+              s = s.replace('](' + n + ')', '](https://raw.githubusercontent.com/RiyanshJaiswal/share-files-to-tv/main/' + n + ')')
+          f.write_text(s)
+          p = Path('app/src/main/java/com/pixelmind/tvdrop/MainActivity.java')
+          p.write_text(p.read_text().replace('https://github.com/RiyanshJaiswal/wifi-tv-drop/issues', 'https://github.com/RiyanshJaiswal/share-files-to-tv/issues'))
+          PY
+          git add app tests settings.gradle .gitignore THIRD_PARTY_NOTICES.md README.md
+          git rm --ignore-unmatch WiFi-TV-Drop-0.1-source.zip WiFi-TV-Drop-source.zip WiFi-TV-Drop-0.7-TV-Test.apk
+          if ! git diff --cached --quiet; then
+            git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Publish browsable Android TV source and tests'
+            git push origin HEAD:main
+          fi
+      - name: Publish the signed v0.1 APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo 'ad83507aa85f2a55cab9dfec20e23713dd33f346fbb8bdf35f29f4d4960864c3  WiFi-TV-Drop-0.1-TV-Test.apk' | sha256sum -c
+          if ! gh release view v0.1 >/dev/null 2>&1; then
+            gh release create v0.1 WiFi-TV-Drop-0.1-TV-Test.apk --latest --target "$(git rev-parse HEAD)" --title 'Share Files to TV v0.1' --notes 'Install the APK on Android TV only. iPhone and Android phones send via their browser after scanning the TV QR on the same Wi-Fi. This test build uses local HTTP; a browser security warning is expected. The automatically generated source archives are not installers.'
+          fi
