@@ -2,7 +2,7 @@
 
 **Install one app on the TV. No app to install on your phone.** Share photos, videos, documents and APK files from iPhone Safari or Android Chrome over the same home Wi-Fi.
 
-[Download the v0.1 APK](https://github.com/RiyanshJaiswal/share-files-to-tv/releases/download/v0.1/WiFi-TV-Drop-0.1-TV-Test.apk) · [Latest release](https://github.com/RiyanshJaiswal/share-files-to-tv/releases/latest) · [Support and issues](https://github.com/RiyanshJaiswal/share-files-to-tv/issues)
+[Download the v0.1 APK](https://github.com/RiyanshJaiswal/share-files-to-tv/releases/download/v0.1/Share-Files-to-TV-0.1-Icon-TV-Test.apk) · [Latest release](https://github.com/RiyanshJaiswal/share-files-to-tv/releases/latest) · [Support and issues](https://github.com/RiyanshJaiswal/share-files-to-tv/issues)
 
 ## Send a file
 
